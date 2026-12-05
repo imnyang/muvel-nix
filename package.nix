@@ -11,10 +11,12 @@
   glib-networking,
   cairo,
   dbus,
+  desktop-file-utils,
   fontconfig,
   gdk-pixbuf,
   gst_all_1,
   undmg,
+  xdg-utils,
 }:
 
 let
@@ -62,6 +64,9 @@ if stdenv.hostPlatform.isLinux then
 
       gst_all_1.gstreamer
       gst_all_1.gst-plugins-base
+
+      desktop-file-utils
+      xdg-utils
     ];
     
     unpackPhase = ''
@@ -88,6 +93,9 @@ if stdenv.hostPlatform.isLinux then
     # WebKit's DMA-BUF path is incompatible with the NVIDIA driver. Transfer
     # frames through SHM while retaining the session's native GDK backend.
     preFixup = ''
+      # Muvel registers its muvel:// deep-link handler at startup and shells out
+      # to these tools, which are not present in a stock NixOS PATH.
+      gappsWrapperArgs+=(--prefix PATH : ${lib.makeBinPath [ desktop-file-utils xdg-utils ]})
       gappsWrapperArgs+=(--set WEBKIT_DMABUF_RENDERER_FORCE_SHM 1)
       gappsWrapperArgs+=(--unset GTK_IM_MODULE)
       gappsWrapperArgs+=(--set GTK_USE_PORTAL 1)
